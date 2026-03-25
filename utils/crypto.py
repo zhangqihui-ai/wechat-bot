@@ -29,7 +29,11 @@ class PKCS7Encoder:
     @classmethod
     def decode(cls, decrypted):
         """解码"""
-        pad = ord(decrypted[-1])
+        # Python 3: 如果是bytes，decrypted[-1]已经是整数
+        if isinstance(decrypted, bytes):
+            pad = decrypted[-1]
+        else:
+            pad = ord(decrypted[-1])
         if pad < 1 or pad > 32:
             pad = 0
         return decrypted[:-pad]
