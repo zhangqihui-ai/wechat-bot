@@ -67,6 +67,8 @@ class AIChat:
             
         except Exception as e:
             print(f"AI对话错误: {e}")
+            import traceback
+            traceback.print_exc()
             return self._get_error_response()
     
     def _call_api(self, messages):
@@ -100,9 +102,12 @@ class AIChat:
         
         if response.status_code == 200:
             result = response.json()
+            print(f"AI API响应成功: {result}")
             return result['choices'][0]['message']['content']
         else:
-            raise Exception(f"API调用失败: {response.status_code} - {response.text}")
+            error_msg = f"API调用失败: {response.status_code} - {response.text}"
+            print(error_msg)
+            raise Exception(error_msg)
     
     def _get_default_response(self, message):
         """获取默认回复（未配置AI时）"""

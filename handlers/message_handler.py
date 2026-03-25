@@ -67,9 +67,13 @@ class MessageHandler:
             print(f"收到单聊消息 - 用户:{sender}, 内容:{content}")
             reply_content = self._get_ai_response(sender, content)
         
+        print(f"准备回复: {reply_content[:100] if len(reply_content) > 100 else reply_content}")
+        
         # 构建回复消息
         # 注意：回复消息中，ToUserName为发送者，FromUserName为接收者（应用）
-        return MessageBuilder.build_text_message(sender, self.agent_id, reply_content)
+        reply_xml = MessageBuilder.build_text_message(sender, self.agent_id, reply_content)
+        print(f"回复XML: {reply_xml[:200]}")
+        return reply_xml
     
     def _handle_image(self, msg_dict):
         """处理图片消息"""
@@ -134,8 +138,17 @@ class MessageHandler:
     
     def _get_ai_response(self, user_id, message):
         """获取AI回复"""
+        print(f"调用AI获取回复 - 用户:{user_id}, 消息:{message}")
         if self.ai_chat:
-            return self.ai_chat.chat(user_id, message)
+            try:
+                reply = self.ai_chat.chat(user_id, message)
+                print(f"AI回复成功: {reply[:100] if len(reply) > 100 else reply}")
+                return reply
+            except Exception as e:
+                print(f"AI调用异常: {e}")
+                import traceback
+                traceback.print_exc()
+                return f"抱歉，AI服务暂时不可用: {str(e)}"
         else:
             # 如果没有AI服务，返回简单回复
             return f"收到您的消息：{message}\n\n如需启用智能对话，请联系管理员配置AI服务。"
